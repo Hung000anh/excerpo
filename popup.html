@@ -635,6 +635,16 @@
 
         </div>
 
+        <div>
+          <p style="font-weight: bold; color: #0047a0; margin-bottom: 3px; display:flex; align-items:center; gap:6px;"><img src="https://flagcdn.com/w20/kr.png"
+              width="16" alt="KR" style="vertical-align: middle;"> <span data-i18n="catKorean">Website Hàn Quốc (Hàn):</span>
+            <span id="btnGoBookkorSettings" style="font-size:10px;font-weight:normal;color:#1a73e8;cursor:pointer;text-decoration:underline;" data-i18n="btnEditBookkorDomain">⚙ Đổi tên miền</span>
+          </p>
+          <span id="bookkorExampleUrl" class="example-url" data-url="https://024.bookkor.com/%ED%99%94%EC%82%B0%EA%B7%80%ED%99%98">bookkor
+            →
+            https://024.bookkor.com/%ED%99%94%EC%82%B0%EA%B7%80%ED%99%98</span>
+        </div>
+
       </div>
       <div id="result"></div>
     </div> <!-- Close of panel-crawl -->
@@ -713,6 +723,19 @@
         <input type="number" id="settingDelay" min="0" max="300" value="60" placeholder="VD: 60">
         <p style="font-size:10px;color:#888;margin-top:4px;" data-i18n="settingDelayDesc">Thời gian chờ để tránh bị chặn
           IP.</p>
+      </div>
+
+      <div class="form-group" style="border-top:1px solid #eee;padding-top:10px;margin-top:4px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <label for="settingBookkorDomainInput" style="margin-bottom:0;" data-i18n="settingBookkorDomainsLabel">Tên miền Bookkor (thay đổi / thêm):</label>
+          <span id="btnResetBookkorDomains" style="font-size:10px;color:#1a73e8;cursor:pointer;text-decoration:underline;" data-i18n="btnResetDefault">Mặc định</span>
+        </div>
+        <div style="display:flex;gap:5px;align-items:center;">
+          <input type="text" id="settingBookkorDomainInput" style="flex:1;min-width:0;width:auto;margin-bottom:0;" placeholder="VD: 025.bookkor.com hoặc https://bookkor2.net" data-i18n-placeholder="settingBookkorDomainPlaceholder">
+          <button type="button" id="btnAddBookkorDomain" style="padding:6px 10px;font-size:12px;white-space:nowrap;flex-shrink:0;" data-i18n="btnAddDomain">+ Thêm</button>
+        </div>
+        <div id="bookkorDomainList" style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;"></div>
+        <p style="font-size:10px;color:#888;margin-top:4px;" data-i18n="settingBookkorDomainsDesc">Dùng khi Bookkor đổi tên miền. Có thể nhập tên miền hoặc dán URL đầy đủ (ngăn cách bằng dấu phẩy).</p>
       </div>
     </div> <!-- Close of panel-settings -->
 
@@ -848,6 +871,7 @@
   <script src="sources/cardboardtranslation.js"></script>
   <script src="sources/noveldex.js"></script>
   <script src="sources/novelight.js"></script>
+  <script src="sources/bookkor.js"></script>
   <script src="translations.js"></script>
   <script src="popup.js"></script>
 </body>
