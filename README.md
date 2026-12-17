@@ -41,6 +41,7 @@ Mục đích chính của công cụ là phục vụ cho nhu cầu lưu trữ of
   - <img src="https://flagcdn.com/w20/br.png" width="16" alt="BR"> **Brazil:** `centralnovel`, `phoenixnovels`.
   - <img src="https://flagcdn.com/w20/id.png" width="16" alt="ID"> **Indonesia:** `meionovel`, `novelgo`, `wbnovel`.
   - <img src="https://flagcdn.com/w20/fr.png" width="16" alt="FR"> **Pháp:** `chireads`.
+  - <img src="https://flagcdn.com/w20/kr.png" width="16" alt="KR"> **Hàn Quốc:** `bookkor`.
 * **Auto-Bypass Rate Limit & Captcha:** Tích hợp OCR (Tesseract.js) chạy ngầm để đọc và khi cào dữ liệu, cũng như thuật toán delay thông minh tránh bị chặn IP.
 * **Tải ngầm đa luồng:** Hoạt động độc lập bằng Service Worker dưới nền. Bạn có thể lướt web bình thường, tắt tab, tool vẫn kiên nhẫn tải hàng ngàn chương mà không lo đứt gãy.
 * **Tuỳ biến File & Định dạng linh hoạt:** Cho phép trích xuất ra định dạng văn bản chuẩn `.txt`, tệp Word `.docx` hoặc sách điện tử `.epub` cực nhẹ. Hỗ trợ tự do cấu hình quy tắc đặt tên file bằng các từ khóa động như `{index}` (số thứ tự chương) và `{title}` (tiêu đề chương) (Ví dụ: `chuong-{index}_{title}` -> `chuong-1_Khai_thien`, hoặc `Chương {index} - {title}` -> `Chương 1 - Khai thiên`).

@@ -41,6 +41,7 @@ The primary purpose of this tool is to serve personal offline storage, language 
   - <img src="https://flagcdn.com/w20/br.png" width="16" alt="BR"> **Brazil:** `centralnovel`, `phoenixnovels`.
   - <img src="https://flagcdn.com/w20/id.png" width="16" alt="ID"> **Indonesia:** `meionovel`, `novelgo`, `wbnovel`.
   - <img src="https://flagcdn.com/w20/fr.png" width="16" alt="FR"> **France:** `chireads`.
+  - <img src="https://flagcdn.com/w20/kr.png" width="16" alt="KR"> **South Korea:** `bookkor`.
 * **Auto-Bypass Rate Limit & Captcha:** Integrated background OCR (Tesseract.js) to read captchas during data crawling, alongside a smart delay algorithm to avoid IP blocking.
 * **Background Multithreaded Download:** Operates independently via Service Worker in the background. You can browse websites normally or close tabs; the tool will patiently download thousands of chapters without failure.
 * **Flexible File & Format Customization:** Allows extracting to standard text format `.txt`, Word documents `.docx`, or lightweight `.epub` e-books. Fully supports dynamic filename patterns using keys like `{index}` (chapter index number) and `{title}` (chapter title) (e.g. `chuong-{index}_{title}` -> `chuong-1_Khai_thien`, or `Chapter {index} - {title}` -> `Chapter 1 - Khai thien`).

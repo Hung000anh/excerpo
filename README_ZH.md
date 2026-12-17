@@ -40,6 +40,7 @@
   - <img src="https://flagcdn.com/w20/br.png" width="16" alt="BR"> **巴西：** `centralnovel`, `phoenixnovels`。
   - <img src="https://flagcdn.com/w20/id.png" width="16" alt="ID"> **印度尼西亚：** `meionovel`, `novelgo`, `wbnovel`。
   - <img src="https://flagcdn.com/w20/fr.png" width="16" alt="FR"> **法国：** `chireads`。
+  - <img src="https://flagcdn.com/w20/kr.png" width="16" alt="KR"> **韩国：** `bookkor`。
 * **自动绕过频率限制与验证码：** 内置后台 OCR (Tesseract.js) 识别数据抓取过程中的验证码，配合智能延迟算法防止 IP 被封锁。
 * **后台多线程下载：** 通过 Service Worker 独立在后台运行。您可以正常浏览网页或关闭标签页，工具将耐心下载成千上万个章节。
 * **文件和格式自定义：** 支持提取为标准文本 `.txt`、Word `.docx` 或轻量级 `.epub` 电子书。完全支持利用 `{index}`（章节序号）和 `{title}`（章节标题）来自定义文件名命名规则（如：`chuong-{index}_{title}` -> `chuong-1_Khai_thien`，或 `Chapter {index} - {title}` -> `Chapter 1 - Khai thien`）。

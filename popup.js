@@ -65,6 +65,8 @@ const SOURCES = [
   SourceWbnovel,
   // 🇫🇷 Pháp
   SourceChireads,
+  // 🇰🇷 Hàn Quốc
+  SourceBookkor,
 ];
 function getSource(url) {
   return SOURCES.find(s => s.pattern.test(url)) || null;
@@ -123,6 +125,7 @@ function applyLanguage(lang) {
 
   // Re-run dynamic rendering to apply correct translations
   restoreState();
+  renderBookkorDomains(SourceBookkor.customDomains);
 
   chrome.runtime.sendMessage({ type: "GET_TASK_STATUS" }, (task) => {
     if (task) {
@@ -140,10 +143,87 @@ const dom = {
   memeImg: document.getElementById("memeImg")
 };
 
+// ─── Bookkor Custom Domains ──────────────────────────────
+function parseBookkorDomains(raw) {
+  if (!raw) return [];
+  const tokens = String(raw).split(/[\s,;\n]+/).map(t => t.trim()).filter(Boolean);
+  const result = [];
+  for (const token of tokens) {
+    try {
+      const candidate = /^https?:\/\//i.test(token) ? token : `https://${token.replace(/^\/+/, "")}`;
+      const host = new URL(candidate).hostname.toLowerCase().replace(/\.+$/, "");
+      if (host && host.includes(".") && /^[a-z0-9.-]+$/i.test(host) && !result.includes(host)) {
+        result.push(host);
+      }
+    } catch {
+      // Ignore invalid token
+    }
+  }
+  return result;
+}
+
+function updateBookkorExampleUrl(domains) {
+  const el = document.getElementById("bookkorExampleUrl");
+  if (!el) return;
+  const list = Array.isArray(domains) && domains.length > 0 ? domains : ["024.bookkor.com"];
+  const activeDomain = list[list.length - 1];
+  const sampleUrl = `https://${activeDomain}/%ED%99%94%EC%82%B0%EA%B7%80%ED%99%98`;
+  el.dataset.url = sampleUrl;
+  el.textContent = `bookkor → ${sampleUrl}`;
+}
+
+function renderBookkorDomains(domains) {
+  const listEl = document.getElementById("bookkorDomainList");
+  if (!listEl) return;
+  listEl.innerHTML = "";
+
+  const list = Array.isArray(domains) ? domains : [];
+  updateBookkorExampleUrl(list);
+
+  if (list.length === 0) {
+    const emptyNote = document.createElement("span");
+    emptyNote.style.cssText = "font-size:10px;color:#666;";
+    emptyNote.textContent = TRANSLATIONS[currentLang]?.bookkorDomainsBuiltInNote || "Đang dùng mặc định (*.bookkor.com)";
+    listEl.appendChild(emptyNote);
+    return;
+  }
+
+  for (const domain of list) {
+    const chip = document.createElement("span");
+    chip.style.cssText = "display:inline-flex;align-items:center;gap:4px;background:#eef4ff;border:1px solid #c6dafc;color:#1a52b8;padding:2px 6px;border-radius:12px;font-size:11px;";
+
+    const label = document.createElement("span");
+    label.textContent = domain;
+
+    const removeBtn = document.createElement("button");
+    removeBtn.type = "button";
+    removeBtn.textContent = "×";
+    removeBtn.style.cssText = "background:none;border:none;color:#c0392b;padding:0 2px;font-size:13px;line-height:1;cursor:pointer;font-weight:bold;";
+    removeBtn.addEventListener("click", () => {
+      const next = SourceBookkor.customDomains.filter(d => d !== domain);
+      saveBookkorDomains(next);
+    });
+
+    chip.appendChild(label);
+    chip.appendChild(removeBtn);
+    listEl.appendChild(chip);
+  }
+}
+
+function saveBookkorDomains(domains) {
+  const cleaned = Array.from(new Set((domains || []).map(d => String(d).trim().toLowerCase()).filter(Boolean)));
+  SourceBookkor.setCustomDomains(cleaned);
+  renderBookkorDomains(cleaned);
+  chrome.storage.local.set({ bookkorDomains: cleaned });
+}
+
 // ─── Initialization ──────────────────────────────────────
 async function init() {
-  const data = await chrome.storage.local.get("language");
+  const data = await chrome.storage.local.get(["language", "bookkorDomains"]);
   const savedLang = data.language || "vi";
+  if (Array.isArray(data.bookkorDomains)) {
+    SourceBookkor.setCustomDomains(data.bookkorDomains);
+  }
 
   // Set up language toggle & menu listeners
   const langToggle = document.getElementById("langToggle");
@@ -802,6 +882,61 @@ function setupEventListeners() {
   document.getElementById("settingDelay").addEventListener("input", saveSettings);
   document.getElementById("settingFileNameFormat").addEventListener("input", saveSettings);
 
+  // Bookkor custom domain controls
+  const bookkorInput = document.getElementById("settingBookkorDomainInput");
+  const btnAddBookkor = document.getElementById("btnAddBookkorDomain");
+  const btnResetBookkor = document.getElementById("btnResetBookkorDomains");
+  const btnGoBookkorSettings = document.getElementById("btnGoBookkorSettings");
+
+  const commitBookkorInput = () => {
+    if (!bookkorInput) return;
+    const raw = bookkorInput.value.trim();
+    if (!raw) return;
+    const parsed = parseBookkorDomains(raw);
+    if (parsed.length === 0) {
+      bookkorInput.style.borderColor = "#ea4335";
+      return;
+    }
+    bookkorInput.style.borderColor = "#ccc";
+    const merged = Array.from(new Set([...SourceBookkor.customDomains, ...parsed]));
+    saveBookkorDomains(merged);
+    bookkorInput.value = "";
+  };
+
+  if (bookkorInput) {
+    bookkorInput.addEventListener("input", () => {
+      bookkorInput.style.borderColor = "#ccc";
+    });
+    bookkorInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        commitBookkorInput();
+      }
+    });
+    bookkorInput.addEventListener("blur", commitBookkorInput);
+  }
+
+  if (btnAddBookkor) {
+    btnAddBookkor.addEventListener("click", commitBookkorInput);
+  }
+
+  if (btnResetBookkor) {
+    btnResetBookkor.addEventListener("click", () => {
+      if (bookkorInput) {
+        bookkorInput.value = "";
+        bookkorInput.style.borderColor = "#ccc";
+      }
+      saveBookkorDomains(["024.bookkor.com"]);
+    });
+  }
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === "local" && changes.bookkorDomains && Array.isArray(changes.bookkorDomains.newValue)) {
+      SourceBookkor.setCustomDomains(changes.bookkorDomains.newValue);
+      renderBookkorDomains(changes.bookkorDomains.newValue);
+    }
+  });
+
   // Main tab switcher
   const tabs = document.querySelectorAll(".nav-tab");
   const panels = document.querySelectorAll(".tab-panel");
@@ -837,6 +972,13 @@ function setupEventListeners() {
       window.switchTab(tab.dataset.tab);
     });
   });
+
+  if (btnGoBookkorSettings) {
+    btnGoBookkorSettings.addEventListener("click", () => {
+      window.switchTab("settings");
+      if (bookkorInput) bookkorInput.focus();
+    });
+  }
 
   // Global stop button
   const btnStop = document.getElementById("btnStopDownload");

@@ -65,6 +65,8 @@ importScripts(
   'sources/chireads.js',
   // 🇹🇼 Đài Loan Mới
   'sources/czbooks.js',
+  // 🇰🇷 Hàn Quốc
+  'sources/bookkor.js',
   // Utils
   'scripts/source-utils.js',
 );
@@ -132,10 +134,24 @@ const SOURCES = [
   SourceChireads,
   // 🇹🇼 Đài Loan Mới
   SourceCzbooks,
+  // 🇰🇷 Hàn Quốc
+  SourceBookkor,
 ];
 function getSource(url) {
   return SOURCES.find(s => s.pattern.test(url)) || null;
 }
+
+const bookkorDomainsReady = chrome.storage.local.get("bookkorDomains").then((res) => {
+  if (Array.isArray(res.bookkorDomains)) {
+    SourceBookkor.setCustomDomains(res.bookkorDomains);
+  }
+}).catch(() => { });
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "local" && changes.bookkorDomains) {
+    SourceBookkor.setCustomDomains(changes.bookkorDomains.newValue);
+  }
+});
 
 // ─── KeepAlive Sleep (tránh service worker bị Chrome suspend) ────────────────
 async function keepAliveWait(ms) {
@@ -327,6 +343,7 @@ function updateExtensionBadge(task) {
 
 // ─── The Engine (Parallel Workers) ───────────────────────
 async function runBatchDownload() {
+  await bookkorDomainsReady;
   if (!activeBatchTask || activeBatchTask.status !== 'running') return;
 
   const { chapters } = activeBatchTask;
